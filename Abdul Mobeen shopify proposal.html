@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Abdul Mobeen — Shopify CRO & Theme Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --shopify-green: #96BF48;
+    --shopify-dark-green: #5E8E3E;
+    --bg: #0A0A0A;
+    --bg-card: #111111;
+    --bg-card2: #161616;
+    --border: rgba(150, 191, 72, 0.15);
+    --border-bright: rgba(150, 191, 72, 0.4);
+    --text-primary: #F5F5F0;
+    --text-secondary: #9A9A8E;
+    --text-muted: #5A5A52;
+    --accent: #96BF48;
+    --accent-glow: rgba(150, 191, 72, 0.2);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── AMBIENT GLOW ── */
+  .ambient {
+    position: fixed;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(150,191,72,0.07) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+    z-index: 0;
+    animation: ambientPulse 8s ease-in-out infinite;
+  }
+  .ambient2 {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(150,191,72,0.05) 0%, transparent 70%);
+    bottom: -100px;
+    left: -100px;
+    pointer-events: none;
+    z-index: 0;
+    animation: ambientPulse 10s ease-in-out infinite reverse;
+  }
+  @keyframes ambientPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10,10,10,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    animation: slideDown 0.6s ease forwards;
+  }
+  @keyframes slideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+  .nav-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 40px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.3s ease forwards;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px; height: 1px;
+    background: var(--accent);
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s ease forwards;
+  }
+  .hero-title .highlight {
+    color: var(--accent);
+    position: relative;
+    display: inline-block;
+  }
+  .hero-title .highlight::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    border-radius: 2px;
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.7s ease forwards;
+  }
+  .hero-cta-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.9s ease forwards;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #0A0A0A;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: all 0.25s ease;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    background: #aad456;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(150,191,72,0.35);
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid var(--border-bright);
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 72px;
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s 1.1s ease forwards;
+  }
+  .stat-item {}
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-number span { color: var(--accent); }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLLING TICKER ── */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+    padding: 14px 0;
+    position: relative;
+    z-index: 1;
+  }
+  .ticker {
+    display: flex;
+    gap: 0;
+    animation: ticker 28s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 40px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .ticker-item .sep {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── WHAT I'LL DO ── */
+  .section-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 40px;
+  }
+  .section-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-eyebrow::before {
+    content: '';
+    display: block;
+    width: 20px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin-bottom: 56px;
+    line-height: 1.7;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .service-card {
+    background: var(--bg-card);
+    padding: 36px;
+    position: relative;
+    transition: background 0.3s ease;
+    cursor: default;
+  }
+  .service-card:hover { background: var(--bg-card2); }
+  .service-card:hover .service-icon { transform: scale(1.1) rotate(-5deg); }
+  .service-icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .service-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .service-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .service-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-glow);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* ── PROCESS ── */
+  .process-section { background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0;
+  }
+  .process-step {
+    padding: 48px 36px;
+    position: relative;
+    border-right: 1px solid var(--border);
+  }
+  .process-step:last-child { border-right: none; }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: var(--border-bright);
+    line-height: 1;
+    margin-bottom: 20px;
+    transition: color 0.3s ease;
+  }
+  .process-step:hover .step-num { color: var(--accent); }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .step-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ── PORTFOLIO ── */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .portfolio-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: block;
+    position: relative;
+  }
+  .portfolio-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.4), 0 0 0 1px var(--border-bright);
+  }
+  .portfolio-preview {
+    height: 180px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .portfolio-preview::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, var(--accent-glow), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .portfolio-card:hover .portfolio-preview::before { opacity: 1; }
+  .preview-icon {
+    font-size: 3rem;
+    opacity: 0.3;
+    transition: all 0.3s ease;
+  }
+  .portfolio-card:hover .preview-icon { opacity: 0.6; transform: scale(1.1); }
+  .portfolio-tag-row {
+    position: absolute;
+    top: 14px; left: 14px;
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .ptag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(10,10,10,0.8);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+  }
+  .portfolio-info {
+    padding: 24px;
+  }
+  .portfolio-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .portfolio-url {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .portfolio-url::before {
+    content: '↗';
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+  .portfolio-desc {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ── WHY ME ── */
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .why-card {
+    background: var(--bg-card);
+    padding: 40px;
+    transition: background 0.3s;
+  }
+  .why-card:hover { background: var(--bg-card2); }
+  .why-icon { font-size: 1.6rem; margin-bottom: 16px; }
+  .why-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .why-text {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 40px 120px;
+    text-align: center;
+  }
+  .cta-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    padding: 70px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(150,191,72,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-box .section-eyebrow {
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .cta-box .section-eyebrow::before { display: none; }
+  .cta-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+  .cta-question {
+    background: rgba(150,191,72,0.07);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 20px 28px;
+    max-width: 580px;
+    margin: 0 auto 40px;
+    text-align: left;
+  }
+  .cta-q-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .cta-q-text {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── SHOPIFY LOGO BAR ── */
+  .shopify-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  .shopify-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ── RESPONSIVE ── */
+  /* ── COVER LETTER ── */
+  .cover-letter-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 18px;
+    overflow: hidden;
+    max-width: 780px;
+    position: relative;
+  }
+  .cover-letter-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--shopify-dark-green), transparent);
+  }
+  .cl-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 36px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card2);
+    flex-wrap: wrap;
+  }
+  .cl-avatar {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--shopify-dark-green));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #0A0A0A;
+    flex-shrink: 0;
+  }
+  .cl-meta { flex: 1; }
+  .cl-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .cl-role {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .cl-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    background: var(--accent-glow);
+    border: 1px solid var(--border-bright);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 6px;
+  }
+  .cl-body {
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .cl-body p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+  .cl-opening {
+    font-size: 1.08rem !important;
+    color: var(--text-primary) !important;
+    font-weight: 500;
+    border-left: 3px solid var(--accent);
+    padding-left: 18px;
+  }
+  .cl-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .cl-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    padding: 10px 16px;
+    background: rgba(150,191,72,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: all 0.25s ease;
+  }
+  .cl-link:hover {
+    border-color: var(--border-bright);
+    background: var(--accent-glow);
+    transform: translateX(4px);
+  }
+  .cl-link-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .cl-link-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex: 1;
+  }
+  .cl-link-url {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .cl-figma-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .cl-figma-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+  .cl-figma-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .cl-figma-link:hover { text-decoration: underline; }
+  .cl-question-box {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(150,191,72,0.06);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .cl-q-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .cl-q-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .cl-q-text {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    line-height: 1.65;
+    font-style: italic;
+  }
+  .cl-closing {
+    font-size: 0.95rem !important;
+    color: var(--text-primary) !important;
+  }
+  .cl-closing strong { color: var(--accent); }
+  .cl-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 36px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-card2);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cl-word-count {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .hero, .section-wrap { padding-left: 20px; padding-right: 20px; }
+    .hero-stats { gap: 28px; }
+    .why-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .process-step { border-right: none; border-bottom: 1px solid var(--border); }
+    .cta-box { padding: 40px 24px; }
+    footer { flex-direction: column; text-align: center; }
+    .cta-section { padding-left: 20px; padding-right: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="ambient2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Abdul<span>.</span>Mobeen</div>
+  <div class="nav-badge">
+    <span class="dot"></span>
+    Available to Start This Week
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Shopify Developer · CRO Specialist</div>
+  <h1 class="hero-title">
+    Your store has the traffic.<br/>
+    Let's turn it into <span class="highlight">revenue</span>.
+  </h1>
+  <p class="hero-sub">
+    Theme edits, custom Liquid code, and landing page CRO — every change I make is tied directly to a business outcome you can measure.
+  </p>
+  <div class="hero-cta-row">
+    <a href="#portfolio" class="btn-primary">See My Work ↓</a>
+    <a href="#contact" class="btn-secondary">Start Conversation →</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-number">6<span>+</span></div>
+      <div class="stat-label">Years on Shopify</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">50<span>+</span></div>
+      <div class="stat-label">Stores Delivered</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">100<span>%</span></div>
+      <div class="stat-label">Job Success Score</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">24<span>h</span></div>
+      <div class="stat-label">Avg. Response Time</div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">Shopify Theme Development <span class="sep">✦</span></span>
+    <span class="ticker-item">Custom Liquid Code <span class="sep">✦</span></span>
+    <span class="ticker-item">Landing Page CRO <span class="sep">✦</span></span>
+    <span class="ticker-item">Shopify Plus <span class="sep">✦</span></span>
+    <span class="ticker-item">Figma to Shopify <span class="sep">✦</span></span>
+    <span class="ticker-item">Page Speed Optimization <span class="sep">✦</span></span>
+    <span class="ticker-item">App Integration <span class="sep">✦</span></span>
+    <span class="ticker-item">SEO Setup <span class="sep">✦</span></span>
+    <span class="ticker-item">Ad Hoc Web Dev <span class="sep">✦</span></span>
+    <span class="ticker-item">Shopify Theme Development <span class="sep">✦</span></span>
+    <span class="ticker-item">Custom Liquid Code <span class="sep">✦</span></span>
+    <span class="ticker-item">Landing Page CRO <span class="sep">✦</span></span>
+    <span class="ticker-item">Shopify Plus <span class="sep">✦</span></span>
+    <span class="ticker-item">Figma to Shopify <span class="sep">✦</span></span>
+    <span class="ticker-item">Page Speed Optimization <span class="sep">✦</span></span>
+    <span class="ticker-item">App Integration <span class="sep">✦</span></span>
+    <span class="ticker-item">SEO Setup <span class="sep">✦</span></span>
+    <span class="ticker-item">Ad Hoc Web Dev <span class="sep">✦</span></span>
+  </div>
+</div>
+
+<!-- WHAT I'LL DO -->
+<div class="section-wrap">
+  <div class="section-eyebrow reveal">What I'll Do For You</div>
+  <h2 class="section-title reveal">Every task tied to<br/>a business outcome.</h2>
+  <p class="section-desc reveal">You're not paying for code — you're paying for conversion. Here's how I approach your project.</p>
+
+  <div class="services-grid reveal">
+    <div class="service-card">
+      <span class="service-icon">🎨</span>
+      <div class="service-name">Theme Edits & Customization</div>
+      <div class="service-desc">Pixel-perfect changes to your existing theme — sections, layouts, typography, colors — without breaking what's already working.</div>
+      <span class="service-tag">Liquid + CSS + JS</span>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">📈</span>
+      <div class="service-name">Landing Page CRO</div>
+      <div class="service-desc">Redesign landing pages around one goal: getting visitors to act. Above-the-fold hierarchy, trust signals, friction reduction.</div>
+      <span class="service-tag">Conversion-First</span>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">⚡</span>
+      <div class="service-name">Custom Liquid Code</div>
+      <div class="service-desc">Build custom sections, metafields, dynamic content, and logic that no app can give you — clean, maintainable code.</div>
+      <span class="service-tag">Shopify Liquid</span>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🛠️</span>
+      <div class="service-name">Ad Hoc Web Dev Tasks</div>
+      <div class="service-desc">Fast turnaround on anything that comes up — bug fixes, new features, app integrations, redesigns. I move fast and communicate clearly.</div>
+      <span class="service-tag">Ongoing Support</span>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🎯</span>
+      <div class="service-name">Figma → Shopify</div>
+      <div class="service-desc">Turn your design mockups into pixel-perfect, live Shopify sections. I code exactly what you designed, not an approximation.</div>
+      <span class="service-tag">Design Handoff</span>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🚀</span>
+      <div class="service-name">Page Speed & SEO</div>
+      <div class="service-desc">Faster stores convert better. I optimize image loading, script handling, and Shopify's render pipeline to improve Core Web Vitals.</div>
+      <span class="service-tag">Performance</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<div class="process-section">
+  <div class="section-wrap" style="padding-bottom: 60px;">
+    <div class="section-eyebrow reveal">My Approach</div>
+    <h2 class="section-title reveal">How I work on<br/>long-term projects.</h2>
+  </div>
+  <div class="process-steps reveal">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Conversion Audit</div>
+      <div class="step-desc">Before touching code, I audit your theme for conversion bottlenecks — what's costing you sales right now.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Prioritize by Impact</div>
+      <div class="step-desc">I rank changes by revenue potential, not complexity. We fix the big levers first, then refine.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Ship Fast & Clean</div>
+      <div class="step-desc">No ramp-up time. I work in focused sprints, communicate daily, and push clean code with no shortcuts.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-title">Track & Iterate</div>
+      <div class="step-desc">Every change is tied to metrics. We measure, learn, and keep improving your store over time.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PORTFOLIO -->
+<div id="portfolio" class="section-wrap">
+  <div class="section-eyebrow reveal">Live Portfolio</div>
+  <h2 class="section-title reveal">Stores I've built<br/>& shipped.</h2>
+  <p class="section-desc reveal">All live. All conversion-optimized. Click any card to visit the store.</p>
+
+  <div class="portfolio-grid reveal">
+
+    <a href="https://half-bakd.com" target="_blank" class="portfolio-card">
+      <div class="portfolio-preview">
+        <span class="preview-icon">🍃</span>
+        <div class="portfolio-tag-row">
+          <span class="ptag">Custom Theme</span>
+          <span class="ptag">CRO</span>
+        </div>
+      </div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Half Bak'd</div>
+        <div class="portfolio-url">half-bakd.com</div>
+        <div class="portfolio-desc">Custom Shopify theme with conversion-focused product pages, bold visual identity, and optimized checkout flow.</div>
+      </div>
+    </a>
+
+    <a href="https://senbirdtea.com" target="_blank" class="portfolio-card">
+      <div class="portfolio-preview">
+        <span class="preview-icon">🍵</span>
+        <div class="portfolio-tag-row">
+          <span class="ptag">Theme Dev</span>
+          <span class="ptag">UX</span>
+        </div>
+      </div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Senbird Tea</div>
+        <div class="portfolio-url">senbirdtea.com</div>
+        <div class="portfolio-desc">Elegant brand-aligned Shopify store with custom sections, storytelling-first layouts, and mobile-optimized design.</div>
+      </div>
+    </a>
+
+    <a href="https://prima.co" target="_blank" class="portfolio-card">
+      <div class="portfolio-preview">
+        <span class="preview-icon">✨</span>
+        <div class="portfolio-tag-row">
+          <span class="ptag">Landing Page</span>
+          <span class="ptag">CRO</span>
+        </div>
+      </div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Prima</div>
+        <div class="portfolio-url">prima.co</div>
+        <div class="portfolio-desc">High-converting landing pages built around product benefits and social proof, designed to turn ad traffic into sales.</div>
+      </div>
+    </a>
+
+    <a href="https://facialcollective.com" target="_blank" class="portfolio-card">
+      <div class="portfolio-preview">
+        <span class="preview-icon">💆</span>
+        <div class="portfolio-tag-row">
+          <span class="ptag">Redesign</span>
+          <span class="ptag">Shopify</span>
+        </div>
+      </div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Facial Collective</div>
+        <div class="portfolio-url">facialcollective.com</div>
+        <div class="portfolio-desc">Full conversion-focused redesign with trust-building elements, streamlined navigation, and improved product discovery.</div>
+      </div>
+    </a>
+
+    <a href="https://atelierrmr.ca" target="_blank" class="portfolio-card">
+      <div class="portfolio-preview">
+        <span class="preview-icon">🏛️</span>
+        <div class="portfolio-tag-row">
+          <span class="ptag">Luxury Brand</span>
+          <span class="ptag">Custom</span>
+        </div>
+      </div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Atelier RMR</div>
+        <div class="portfolio-url">atelierrmr.ca</div>
+        <div class="portfolio-desc">Luxury brand Shopify store with premium aesthetic, custom sections, and refined user experience that reflects the brand's identity.</div>
+      </div>
+    </a>
+
+    <a href="https://eureka-farms.com" target="_blank" class="portfolio-card">
+      <div class="portfolio-preview">
+        <span class="preview-icon">🌿</span>
+        <div class="portfolio-tag-row">
+          <span class="ptag">Ecommerce</span>
+          <span class="ptag">Theme</span>
+        </div>
+      </div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Eureka Farms</div>
+        <div class="portfolio-url">eureka-farms.com</div>
+        <div class="portfolio-desc">Farm-to-table brand Shopify build with clean product catalog, storytelling sections, and seamless mobile experience.</div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="shopify-bar reveal">
+    <div class="shopify-badge">🎨 Full Figma Portfolio</div>
+    <span>→</span>
+    <a href="https://www.figma.com/design/ljXPYvFxXRogqHJUC3i0dL/Markloops-Portfolios?node-id=0-1&p=f" target="_blank" style="color: var(--accent); text-decoration: none; font-size: 0.78rem; font-weight: 500;">View All Designs on Figma ↗</a>
+  </div>
+</div>
+
+<!-- WHY ME -->
+<div class="process-section">
+  <div class="section-wrap">
+    <div class="section-eyebrow reveal">Why Work With Me</div>
+    <h2 class="section-title reveal">What makes this<br/>engagement different.</h2>
+    <div class="why-grid reveal" style="margin-top: 48px;">
+      <div class="why-card">
+        <div class="why-icon">🎯</div>
+        <div class="why-title">Revenue-First Thinking</div>
+        <div class="why-text">I don't just build what you ask for — I ask why first. Every change is evaluated against one question: does this move the conversion needle?</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">⚡</div>
+        <div class="why-title">Zero Ramp-Up Time</div>
+        <div class="why-text">6+ years of Shopify Liquid, theme architecture, and app integrations means I understand your codebase fast and ship from day one.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">💬</div>
+        <div class="why-title">Clear Communication</div>
+        <div class="why-text">Daily updates, clear timelines, no ghost-mode. You always know what I'm working on and what's coming next.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🔒</div>
+        <div class="why-title">Long-Term Reliability</div>
+        <div class="why-text">Built for the 6+ month engagement you're planning. I treat your store like a long-term product — not a one-off project.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COVER LETTER -->
+<div class="section-wrap" style="padding-top: 80px; padding-bottom: 80px;">
+  <div class="section-eyebrow reveal">Upwork Cover Letter</div>
+  <h2 class="section-title reveal">What I sent<br/>to get this meeting.</h2>
+
+  <div class="cover-letter-card reveal">
+    <div class="cl-header">
+      <div class="cl-avatar">AM</div>
+      <div class="cl-meta">
+        <div class="cl-name">Abdul Mobeen</div>
+        <div class="cl-role">Shopify CRO & Theme Developer · Upwork Proposal</div>
+      </div>
+      <div class="cl-badge">📄 Cover Letter</div>
+    </div>
+
+    <div class="cl-body">
+      <p class="cl-opening">Conversion rate is where Shopify stores win or lose — and that's exactly where I focus.</p>
+
+      <p>Your need for theme edits, custom code, and landing page CRO isn't just a dev task list — it's a revenue lever. I've done exactly this for stores like:</p>
+
+      <div class="cl-links">
+        <a href="https://half-bakd.com" target="_blank" class="cl-link">
+          <span class="cl-link-dot"></span>
+          <span class="cl-link-name">Half Bak'd</span>
+          <span class="cl-link-url">half-bakd.com ↗</span>
+        </a>
+        <a href="https://prima.co" target="_blank" class="cl-link">
+          <span class="cl-link-dot"></span>
+          <span class="cl-link-name">Prima</span>
+          <span class="cl-link-url">prima.co ↗</span>
+        </a>
+        <a href="https://facialcollective.com" target="_blank" class="cl-link">
+          <span class="cl-link-dot"></span>
+          <span class="cl-link-name">Facial Collective</span>
+          <span class="cl-link-url">facialcollective.com ↗</span>
+        </a>
+      </div>
+
+      <p>All live. All built to drive sales — custom Liquid, section redesigns, and conversion-focused layouts.</p>
+
+      <p>My approach: audit your theme for conversion bottlenecks first, then prioritize changes by revenue impact — not just aesthetics. Every tweak tied to metrics you can track.</p>
+
+      <p>6+ years across Shopify, Shopify Plus, and custom theme builds means zero ramp-up time — I ship fast and clean.</p>
+
+      <div class="cl-figma-row">
+        <span class="cl-figma-label">Full Figma Portfolio</span>
+        <a href="https://www.figma.com/design/ljXPYvFxXRogqHJUC3i0dL/Markloops-Portfolios?node-id=0-1&p=f" target="_blank" class="cl-figma-link">View on Figma ↗</a>
+      </div>
+
+      <div class="cl-question-box">
+        <div class="cl-q-icon">💬</div>
+        <div>
+          <div class="cl-q-label">One question before we start:</div>
+          <div class="cl-q-text">Are your ad campaigns sending traffic to the homepage or dedicated landing pages? That single answer changes everything about where we focus first.</div>
+        </div>
+      </div>
+
+      <p class="cl-closing">Drop me a message today — <strong>I can start this week.</strong></p>
+    </div>
+
+    <div class="cl-footer">
+      <div class="cl-word-count">~170 words · Mobile-optimized · Sent on Upwork</div>
+      <a href="https://www.upwork.com/freelancers/~01ac0ddd2a7eb2bed8" target="_blank" class="btn-primary" style="font-size: 0.82rem; padding: 10px 20px;">View Upwork Profile ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div id="contact" class="cta-section">
+  <div class="cta-box reveal">
+    <div class="section-eyebrow">Ready to Start</div>
+    <h2 class="cta-title">Let's turn your store into<br/>a conversion machine.</h2>
+    <p class="cta-sub">I can start this week. Let's spend 15 minutes on a quick call to confirm fit and scope.</p>
+
+    <div class="cta-question">
+      <div class="cta-q-label">My Discovery Question For You</div>
+      <div class="cta-q-text">"Are your ad campaigns currently sending traffic to the homepage or dedicated landing pages? That single answer changes everything about where we should focus first."</div>
+    </div>
+
+    <div class="cta-buttons">
+      <a href="https://www.upwork.com/freelancers/~01ac0ddd2a7eb2bed8" target="_blank" class="btn-primary">Reply on Upwork →</a>
+      <a href="https://www.figma.com/design/ljXPYvFxXRogqHJUC3i0dL/Markloops-Portfolios?node-id=0-1&p=f" target="_blank" class="btn-secondary">View Figma Portfolio ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 Abdul Mobeen — Shopify Expert Developer</div>
+  <div>
+    <a href="https://half-bakd.com" target="_blank">half-bakd.com</a> ·
+    <a href="https://prima.co" target="_blank">prima.co</a> ·
+    <a href="https://facialcollective.com" target="_blank">facialcollective.com</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger children inside grids
+  document.querySelectorAll('.services-grid .service-card, .portfolio-grid .portfolio-card, .why-grid .why-card').forEach((card, i) => {
+    card.style.transitionDelay = `${i * 80}ms`;
+  });
+
+  // Animated counter for stats
+  function animateCounter(el, target, suffix = '') {
+    let current = 0;
+    const increment = target / 40;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      const numEl = el.querySelector('.stat-number');
+      if (numEl) {
+        const spanContent = numEl.querySelector('span') ? numEl.querySelector('span').outerHTML : '';
+        numEl.innerHTML = Math.floor(current) + spanContent;
+      }
+    }, 35);
+  }
+
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const stats = entry.target.querySelectorAll('.stat-item');
+        stats.forEach(stat => {
+          const numEl = stat.querySelector('.stat-number');
+          if (numEl) {
+            const text = numEl.textContent;
+            const num = parseInt(text);
+            if (!isNaN(num)) animateCounter(stat, num);
+          }
+        });
+        statsObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const heroStats = document.querySelector('.hero-stats');
+  if (heroStats) statsObserver.observe(heroStats);
+</script>
+</body>
+</html>
